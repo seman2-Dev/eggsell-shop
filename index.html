@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EggSell - Fresh Farm Eggs</title>
+    <!-- Open Graph / Facebook / Messenger Link Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://eggsell.netlify.app/">
+    <meta property="og:title" content="EggSell - Fresh Farm Eggs">
+    <meta property="og:description" content="খামার থেকে সরাসরি টাটকা ও পুষ্টিকর ডিম পাইকারি ও খুচরা মূল্যে হোম ডেলিভারি পেতে এখনই অর্ডার করুন!">
+    <meta property="og:image" content="https://eggsell.netlify.app/og-banner.jpg">
+
+    <!-- Twitter Link Preview (অপশনাল, কিন্তু ভালো) -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://eggsell.netlify.app/">
+    <meta property="twitter:title" content="EggSell - Fresh Farm Eggs">
+    <meta property="twitter:description" content="খামার থেকে সরাসরি টাটকা ও পুষ্টিকর ডিম পাইকারি ও খুচরা মূল্যে হোম ডেলিভারি পেতে এখনই অর্ডার করুন!">
+    <meta property="twitter:image" content="https://eggsell.netlify.app/og-banner.jpg">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="egg-loader">🥚</div>
+        <p>Loading fresh eggs...</p>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🥚</span>
+                <h1 class="title">EggSell Shop</h1>
+            </div>
+            <p class="tagline">Farm Fresh • Organic • Direct to Your Door</p>
+        </header>
+
+        <!-- Stock Dashboard -->
+        <div class="stock-dashboard">
+            <div class="stock-card">
+                <div class="stock-icon">📦</div>
+                <div class="stock-info">
+                    <span class="stock-label">Total Stock</span>
+                    <span class="stock-value" id="totalStock">60</span>
+                </div>
+            </div>
+            <div class="stock-card sold">
+                <div class="stock-icon">🛒</div>
+                <div class="stock-info">
+                    <span class="stock-label">Sold</span>
+                    <span class="stock-value" id="soldCount">0</span>
+                </div>
+            </div>
+            <div class="stock-card available">
+                <div class="stock-icon">✅</div>
+                <div class="stock-info">
+                    <span class="stock-label">Available</span>
+                    <span class="stock-value" id="availableStock">60</span>
+                </div>
+            </div>
+            <!-- <div class="stock-card revenue">
+                <div class="stock-icon">💰</div>
+                <div class="stock-info">
+                    <span class="stock-label">Revenue</span>
+                    <span class="stock-value" id="totalRevenue">৳0</span>
+                </div>
+            </div> -->
+        </div>
+
+        <!-- 3D Egg Canvas -->
+        <div class="egg-display-section">
+            <div class="egg-display" id="eggContainer"></div>
+            <div class="tray-label">
+                🥚 Current Stock Display: <strong id="displayStockCount">60</strong> eggs
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info">
+            <div class="info-card">
+                <span class="info-icon">🥚</span>
+                <span>Fresh Egg</span>
+            </div>
+            <div class="info-card">
+                <span class="info-icon">📦</span>
+                <span>Safe Packaging</span>
+            </div>
+            <div class="info-card">
+                <span class="info-icon">🚚</span>
+                <span>Home Delivery</span>
+            </div>
+        </div>
+
+        <!-- Order Section -->
+        <div class="order-section" id="orderSection">
+            <h2>📋 Place Your Order</h2>
+
+            <div class="controls">
+                <div class="quantity-selector">
+                    <label>How many eggs do you want?</label>
+                    <div class="counter">
+                        <button onclick="updateOrderQuantity(-1)" class="ctrl-btn">−</button>
+                        <input type="number" id="orderQuantity" value="4" min="1" max="60" onchange="updateOrderDisplay()">
+                        <button onclick="updateOrderQuantity(1)" class="ctrl-btn">+</button>
+                    </div>
+                    <p class="max-hint">Max: <span id="maxOrderHint">60</span> eggs available</p>
+                </div>
+
+                <div class="quick-select">
+                    <span>Quick:</span>
+                    <button onclick="setOrderQuantity(5)" class="quick-btn active">5 pcs</button>
+                    <button onclick="setOrderQuantity(8)" class="quick-btn">8 pcs</button>
+                    <button onclick="setOrderQuantity(10)" class="quick-btn">10 pcs</button>
+                    <button onclick="setOrderQuantity(12)" class="quick-btn">12 pcs</button>
+                </div>
+
+                <div class="price-breakdown">
+                    <div class="price-row">
+                        <span>Price per egg:</span>
+                        <span>৳12</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Quantity:</span>
+                        <span id="orderQtyDisplay">4 pcs</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Delivery Charge:</span>
+                        <span>৳5</span>
+                    </div>
+                    <div class="price-row total">
+                        <span>Total:</span>
+                        <span id="orderTotalDisplay">৳174</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Form -->
+            <div class="order-form">
+                <h3>👤 Delivery Information</h3>
+
+                <div class="form-group">
+                    <label for="customerName">Full Name *</label>
+                    <input type="text" id="customerName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number *</label>
+                    <input type="tel" id="customerPhone" placeholder="880XXXXXXXXXX" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerAddress">Delivery Address *</label>
+                    <textarea id="customerAddress" rows="2" placeholder="House, Road, Area, City" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryNote">Special Note (Optional)</label>
+                    <input type="text" id="deliveryNote" placeholder="Any special instructions...">
+                </div>
+
+                <!-- Payment Method -->
+                <div class="payment-section">
+                    <h3>💳 Payment Method</h3>
+
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="cod" checked>
+                            <span class="radio-custom"></span>
+                            <span class="payment-label">
+                                <strong>Cash on Delivery</strong>
+                                <small>Pay when you receive</small>
+                            </span>
+                        </label>
+
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="bkash">
+                            <span class="radio-custom"></span>
+                            <span class="payment-label">
+                                <strong>bKash</strong>
+                                <small>Send money to 8801XXXXXXXXX</small>
+                            </span>
+                        </label>
+
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="nagad">
+                            <span class="radio-custom"></span>
+                            <span class="payment-label">
+                                <strong>Nagad</strong>
+                                <small>Send money to 8801XXXXXXXXX</small>
+                            </span>
+                        </label>
+                    </div>
+
+                      <!-- পেমেন্ট মেথড সিলেক্ট করলে এই কিউআর কোড এবং টেক্সটএরিয়া বক্সটি দেখাবে -->            <div id="bkashInfo" style="display: none; background: #fffdf9; padding: 20px; border-radius: 15px; border: 1px dashed #e6ccb2; margin-top: 15px; text-align: center;">
+                <p style="font-weight: 600; color: #5d3a1a; margin-top: 0; font-size: 1rem;">📱 অ্যাপ থেকে স্ক্যান করে পেমেন্ট করুন:</p>
+
+                <!-- ডামি কিউআর কোড (পরবর্তীতে আপনার নিজের QR কোডের ছবি দিয়ে বদলাতে পারবেন) -->
+                <img id="paymentQRCode" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=EggCellentPayment" alt="Payment QR Code" style="width: 180px; height: 180px; border: 2px solid #f0a500; padding: 5px; border-radius: 10px; background: white; margin-bottom: 10px;">
+
+                <p style="font-size: 0.9rem; color: #8b6914; margin-bottom: 15px;">বিকাশ বা নগদ অ্যাপের "Send Money" এ গিয়ে কিউআর কোডটি স্ক্যান করুন।</p>
+
+                <label style="display: block; text-align: left; font-weight: 600; color: #5d3a1a; margin-bottom: 5px; font-size: 0.95rem;">পেমেন্টের বিবরণী:</label>
+                <!-- আপনার রিকোয়েস্ট অনুযায়ী কাস্টমাইজড প্লেসহোল্ডার সহ টেক্সটএরিয়া -->
+                <textarea id="transactionId" rows="2" style="width: 100%; box-sizing: border-box; padding: 10px; border: 2px solid #e6ccb2; border-radius: 8px; font-family: inherit; resize: none; font-size: 0.9rem;" placeholder="পেমেন্ট করার পর আপনার নাম, বিকাশ/নগদ নম্বর এবং অর্ডারের বিস্তারিত এখানে লিখুন..."></textarea>
+            </div>
+
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button class="order-btn" onclick="placeOrder()">
+                🛒 Place Order - <span id="orderBtnPrice">৳174</span>
+            </button>
+<p style="color: #e63946; font-weight: bold; margin-top: 10px; font-size: 15px; text-align: center;">
+    You must order at least 4 eggs and cannot exceed available stock. Please adjust your quantity accordingly.
+</p>
+
+            <!-- Out of stock message -->
+            <div class="out-of-stock" id="outOfStockMsg" style="display: none;">
+                <p>😔 Sorry, eggs are out of stock! Please check back later.</p>
+            </div>
+        </div>
+
+        <!-- Stock Management (Shop Owner Panel) -->
+        <!-- <div class="owner-panel">
+            <div class="owner-toggle" onclick="toggleOwnerPanel()">
+                🔧 Stock Management <span id="ownerArrow">▼</span>
+            </div>
+            <div class="owner-content" id="ownerContent" style="display: none;">
+                <div class="owner-controls">
+                    <div class="owner-input-group">
+                        <label>Add Stock (Eggs):</label>
+                        <div class="owner-counter">
+                            <button onclick="addStock(-10)">-10</button>
+                            <input type="number" id="addStockQty" value="30" min="1" max="300">
+                            <button onclick="addStock(10)">+10</button>
+                        </div>
+                    </div>
+                    <button class="add-stock-btn" onclick="addStock(0)">➕ Add to Stock</button>
+                    <button class="reset-stock-btn" onclick="resetStock()">🔄 Reset Stock (60)</button>
+                </div>
+                <div class="sales-history">
+                    <h4>📋 Recent Sales</h4>
+                    <div id="salesList">
+                        <p class="no-sales">No sales yet</p>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <div class="modal-egg">🥚✨</div>
+            <h2>Order Placed Successfully!</h2>
+            <p>Thank you for your order!</p>
+            <div class="order-summary" id="orderSummary"></div>
+            <p class="modal-note">We'll contact you shortly for confirmation.</p>
+            <button class="modal-btn" onclick="closeModal()">Got it! 🎉</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>📞 Hotline: 01XXX-XXXXXX | ✉️ hello@eggcellent.com</p>
+        <p>© 2025 EggCellent. All farm-fresh goodness.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
