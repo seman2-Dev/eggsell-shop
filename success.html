@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful - EggCellent</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #fdf6e3, #f5e6ca);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .success-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            max-width: 450px;
+            animation: popIn 0.5s ease;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .success-icon { font-size: 5rem; margin-bottom: 20px; }
+        h1 { color: #5d3a1a; margin-bottom: 10px; }
+        p { color: #8b6914; margin-bottom: 25px; }
+        .btn {
+            display: inline-block;
+            background: #f0a500;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+        .btn:hover { background: #d49200; }
+    </style>
+</head>
+<body>
+    <div class="success-card">
+        <div class="success-icon">🥚✨</div>
+        <h1>Order Placed!</h1>
+        <p>Thank you for choosing EggCellent. We'll contact you within 15 minutes to confirm your order.</p>
+        <a href="index.html" class="btn">← Order More Eggs</a>
+    </div>
+</body>
+</html>
