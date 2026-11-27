@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EggCellent - Admin Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #fcf8f2; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .admin-box { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 100%; max-width: 450px; text-align: center; display: none; }
+        h2 { color: #5d3a1a; margin-top: 0; }
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .stat-card { background: #fdfaf6; padding: 15px; border-radius: 12px; border: 1px solid #f3ebd9; }
+        .stat-card span { display: block; font-size: 0.9rem; color: #8b6914; }
+        .stat-card strong { font-size: 1.5rem; color: #5d3a1a; display: block; margin-top: 5px; }
+        .control-group { margin: 25px 0; background: #fffdf9; padding: 20px; border-radius: 15px; border: 1px dashed #e6ccb2; }
+        .input-wrapper { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 15px; }
+        input[type="number"] { width: 80px; padding: 10px; font-size: 1.2rem; text-align: center; border: 2px solid #e6ccb2; border-radius: 8px; }
+        .btn { padding: 10px 20px; font-size: 1.2rem; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; transition: 0.2s; }
+        .btn-minus { background: #ffbebe; color: #c30000; }
+        .btn-plus { background: #c3ffbe; color: #00850c; }
+        .btn-submit { background: #f0a500; color: white; width: 100%; margin-top: 15px; padding: 12px; font-size: 1rem; }
+        .btn-reset { background: #777; color: white; font-size: 0.8rem; padding: 5px 10px; margin-top: 20px; }
+        .btn:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-box" id="adminBox">
+        <h2>🥚 EggCellent Admin Panel</h2>
+        <hr style="border: 0; border-top: 1px solid #eee;">
+
+        <div class="stats">
+            <div class="stat-card"><span>Total Stock</span><strong id="totalStock">0</strong></div>
+            <div class="stat-card"><span>Sold Count</span><strong id="soldCount">0</strong></div>
+            <div class="stat-card"><span>Available Eggs</span><strong id="availableStock">0</strong></div>
+            <div class="stat-card"><span>Total Revenue</span><strong id="totalRevenue">৳0</strong></div>
+        </div>
+
+        <div class="control-group">
+            <label style="font-weight: 600; color: #5d3a1a;">Update Stock Quantity:</label>
+            <div class="input-wrapper">
+                <button class="btn btn-minus" onclick="adjustInput(-1)">-</button>
+                <input type="number" id="stockInputField" value="30" min="1">
+                <button class="btn btn-plus" onclick="adjustInput(1)">+</button>
+            </div>
+            <button class="btn btn-submit" onclick="applyStockChange('add')">➕ Add to Stock</button>
+            <button class="btn btn-submit" style="background: #d9534f;" onclick="applyStockChange('remove')">➖ Remove from Stock (Correction)</button>
+        </div>
+
+        <button class="btn btn-reset" onclick="resetSystem()">Reset Entire System</button>
+    </div>
+
+    <script>
+        // সিক্রেট পাসওয়ার্ড প্রোটেকশন
+        const ADMIN_PASSWORD = "myPasstOshop"; // 👈 আপনার পছন্দমতো পাসওয়ার্ড এখানে দিন
+        let stockData = { totalStock: 60, soldCount: 0, revenue: 0, sales: [] };
+
+        function checkAccess() {
+            const pass = prompt("🔑 Enter Admin Secret Password:");
+            if (pass === ADMIN_PASSWORD) {
+                document.getElementById('adminBox').style.display = 'block';
+                loadAndDisplayData();
+            } else {
+                alert("❌ Unauthorized Access Denied!");
+                window.location.href = "index.html"; // ভুল পাসওয়ার্ড দিলে মেইন সাইটে পাঠিয়ে দেবে
+            }
+        }
+
+        function loadAndDisplayData() {
+            const saved = localStorage.getItem('eggcellent_stock');
+            if (saved) stockData = JSON.parse(saved);
+
+            const available = stockData.totalStock - stockData.soldCount;
+
+            document.getElementById('totalStock').textContent = stockData.totalStock;
+            document.getElementById('soldCount').textContent = stockData.soldCount;
+            document.getElementById('availableStock').textContent = available;
+            document.getElementById('totalRevenue').textContent = '৳' + stockData.revenue;
+        }
+
+        function adjustInput(amount) {
+            const input = document.getElementById('stockInputField');
+            let val = parseInt(input.value) || 0;
+            val += amount;
+            if(val < 1) val = 1;
+            input.value = val;
+        }
+
+        function applyStockChange(action) {
+            const input = document.getElementById('stockInputField');
+            const qty = parseInt(input.value) || 0;
+
+            if(qty <= 0) { alert("Please enter a valid quantity."); return; }
+
+            if (action === 'add') {
+                stockData.totalStock += qty;
+                alert(`✅ Successful! Added ${qty} eggs to stock.`);
+            } else if (action === 'remove') {
+                if(stockData.totalStock - qty < stockData.soldCount) {
+                    alert("❌ Error! আপনি বিক্রিত ডিমের সংখ্যার চেয়ে মোট স্টক কমাতে পারবেন না।");
+                    return;
+                }
+                stockData.totalStock -= qty;
+                alert(`⚠️ Correction Done! Removed ${qty} eggs from stock.`);
+            }
+
+            localStorage.setItem('eggcellent_stock', JSON.stringify(stockData));
+            loadAndDisplayData();
+            input.value = 30; // Reset input field default
+        }
+
+        function resetSystem() {
+            if (confirm('🚨 Warning! Reset stock to 60 eggs and clear all history?')) {
+                stockData = { totalStock: 60, soldCount: 0, revenue: 0, sales: [] };
+                localStorage.setItem('eggcellent_stock', JSON.stringify(stockData));
+                loadAndDisplayData();
+            }
+        }
+
+        window.onload = checkAccess;
+    </script>
+</body>
+</html>
