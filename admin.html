@@ -52,7 +52,7 @@
 
     <script>
         // সিক্রেট পাসওয়ার্ড প্রোটেকশন
-        const ADMIN_PASSWORD = "myPasstOshop"; // 👈 আপনার পছন্দমতো পাসওয়ার্ড এখানে দিন
+        const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD); // 👈 আপনার পছন্দমতো পাসওয়ার্ড এখানে দিন
         let stockData = { totalStock: 60, soldCount: 0, revenue: 0, sales: [] };
 
         function checkAccess() {
