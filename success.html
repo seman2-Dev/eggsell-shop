@@ -1,27 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Order Successful — EggCellent</title>
-    <link rel="stylesheet" href="style.css">
-    <script>
-        // Match the visitor's saved theme to avoid a flash.
-        try { var t = localStorage.getItem('eggcellent_theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
-    </script>
-</head>
-<body>
-    <div class="success-page">
-        <div class="success-card">
-            <div class="success-icon" aria-hidden="true">🥚✨</div>
-            <h1>Order placed!</h1>
-            <p>Thank you for choosing EggCellent. We'll contact you within <strong>15 minutes</strong> to confirm your order.</p>
-            <div class="order-note" style="margin-bottom:22px">
-                <span aria-hidden="true">📲</span>
-                <span>If a WhatsApp tab didn't open, please send your order message to the shop manually.</span>
-            </div>
-            <a href="index.html" class="btn btn-primary btn-block">← Order more eggs</a>
-        </div>
-    </div>
-</body>
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/success.tsx"></script>
+  </body>
 </html>

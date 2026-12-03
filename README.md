@@ -2,7 +2,7 @@
 
 A beautiful, responsive, **static** e-commerce site for selling fresh farm eggs — no backend, no build step, no npm packages. Customers order on a mobile-friendly page with a live 3D stock display; orders are sent to the seller over **WhatsApp**. A separate **admin panel** manages stock and shows sales.
 
-- **Live site:** https://eggsell.netlify.app/
+- **Live site:** <https://eggsell.netlify.app/>
 - **Admin panel:** `admin.html` (e.g. `/admin.html` on your host)
 
 ---
@@ -18,7 +18,7 @@ A beautiful, responsive, **static** e-commerce site for selling fresh farm eggs 
 ### Pages
 
 | Page | Purpose |
-|------|---------|
+| ------ | --------- |
 | `index.html` | Customer shop: hero, live 3D stock, order form, payment, FAQ, contact |
 | `admin.html` | Owner dashboard: stats, add/remove stock, recent sales + CSV, reset |
 | `success.html` | Standalone order-success page (the main flow uses an inline modal) |
@@ -79,7 +79,7 @@ Then serve + open `index.html`. **This replaces the old broken `process.env.CONT
 ### Pricing (defaults, edit `config.js`)
 
 | Item | Value |
-|------|-------|
+| ------ | ------- |
 | Price per egg | ৳12 |
 | Delivery | ৳5 flat |
 | Minimum order | 4 eggs |
@@ -144,4 +144,4 @@ Fork → `git checkout -b feature/AmazingFeature` → commit → push → PR. (E
 
 License: **MIT** intended, but **no `LICENSE.txt` file is present in this repo**.
 
-Contact: seman2.1206@proton.me · https://eggsell.netlify.app/
+Contact: <seman2.1206@proton.me> · <https://eggsell.netlify.app/>

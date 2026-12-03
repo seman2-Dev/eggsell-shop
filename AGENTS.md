@@ -1,29 +1,28 @@
 # AGENTS.md
 
-## Repo layout
+**Vite 8 + React 19 + TypeScript** multi-page app (no backend). Converted from the static EggCellent site.
 
-Two independent apps share this folder:
+## Commands
+- `npm run dev` · `npm run build` = **`tsc -b && vite build`** → `dist/` · `npm run lint` = `eslint .` · `npm run preview`. No `test`. Both `lint` + `build` verified.
+- React Compiler enabled (`@vitejs/plugin-react` + `@rolldown/plugin-babel` + `babel-plugin-react-compiler`); no need to hand-memo. `@vitejs/devtools` serve-only.
 
-- **Root (tracked by this repo's git):** plain static site, no build step, no package manager, no tests/lint/CI. Pages `index.html`, `admin.html`, `success.html`; `style.css`; classic scripts `config.js` + `script.js`; `README.md`. `.gitignore` contains only `.env`. Branding "EggCellent"; ৳ (BDT); UI English + a few Bengali strings (WhatsApp message is Bengali).
-- **`egg-seller/` (untracked, separate app):** Vite 8 + React 19 + TypeScript (~6.0.3) **multi-page** version of the same egg site; own package.json/lockfile/gitignore/`.env`, no nested `.git`. `npm run dev|build|lint|preview`, `build` = `tsc -b && vite build`, no `test`, React Compiler + `@vitejs/devtools`, strict TS + ESLint 10 flat. Pages `index.html`/`admin.html`/`success.html` → `src/main.tsx`/`admin.tsx`/`success.tsx`; components `src/components/**`; logic `src/lib/stock.ts` + `src/lib/config.ts`; shared `localStorage` key `eggcellent_stock`; config `public/config.js` (`window.EGGCELLENT_CONFIG`, replaces `process.env`) + `VITE_*`; 3D `three` + `OrbitControls`. Its `.env` is git-ignored (nested + root rules). `.env` keys present: `CONTUCT_NUMBER` (misspelled), `ADMIN_PASSWORD`. See `egg-seller/AGENTS.md`.
+## Pages (multi-page; `vite.config.ts` `rollupOptions.input`)
+- `index.html` → `src/main.tsx` → `App.tsx` (shop). `admin.html` → `src/admin.tsx` → `components/AdminPanel.tsx`. `success.html` → `src/success.tsx` → `components/SuccessPage.tsx`.
+- `/config.js` (`public/config.js`) loaded before bundle on every page.
+- Output `/index.html`, `/admin.html`, `/success.html`, `/config.js`. `noindex` admin.
 
-## Root app
+## Components (`src/components/...`)
+- `Hero`, `layouts/Header`, `layouts/Footer`, `layouts/ThemeToggle`, `layouts/Toasts`, `layouts/Success` (order modal), `sections/StockDisplay`, `sections/Features`, `sections/HowItWork`, `sections/Order`, `sections/FAQ`, `three/EggScene`, `AdminPanel`, `SuccessPage`.
+- JSX rules: `className`, `htmlFor`, `style={{…}}`, self-closing tags, `{/* comments */}` (not `<!-- -->`). `verbatimModuleSyntax` (`import type`), `erasableSyntaxOnly`, `noUnusedLocals/Parameters`, `allowImportingTsExtensions` (`.tsx`/`.ts` imports). `react-refresh/only-export-components` + `react-hooks/set-state-in-effect` enforced (split context/hooks; no sync `setState` in effect bodies; setState in subscription callbacks ok).
 
-**Run:** no `npm install`. Serve repo root over HTTP (`python3 -m http.server 8000`, VS Code Live Server, `npx serve`) and open `/index.html`, `/admin.html`, `/success.html`. No build/lint/typecheck/test. Verify in a real browser; Three.js r128 + OrbitControls load from CDN (needs internet; app degrades without `THREE`). Scripts load once with `defer`, `config.js` before `script.js`.
+## Logic (`src/lib`)
+- `stock.ts`: `loadStock`/`saveStock`/`normalizeStock`, `getAvailableStock`, `money`, `orderTotal`, `finalOrderTotal`, `clampQty`, `buildWhatsAppMessage`, `buildWhatsAppUrl`, `MIN_ORDER`, `PRICE_PER_EGG`, `DELIVERY_CHARGE`, `INITIAL_STOCK`, `STORAGE_KEY`, `WHATSAPP_NUMBER`, `PAYMENT_NUMBER`.
+- `config.ts` `CONFIG` + `window.EGGCELLENT_CONFIG` + `VITE_*`. `types.ts` `StockData`/`Sale`/`PaymentMethod`.
+- **`src/context/StockContext.tsx`** `StockProvider`+`useStock`; `placeOrder` re-reads `loadStock()`, validates `MIN_ORDER..available`, `total=qty*PRICE+DELIVERY`, `+sale{qty,amount,time,customer,payment}`, persists. `addStock`/`removeStock`(guard `totalStock-n>=soldCount`)/`resetStock`. `storage` sync.
+- `ThemeContext` `data-theme` + `eggcellent_theme` + `prefers-color-scheme`. `ToastContext`+`Toasts`.
+- `EggScene`: `three` + `OrbitControls`, two 6×5 trays, `available`, dark bg, resize, cleanup; `@types/three`.
 
-**Settings — `config.js`:** `window.EGGCELLENT_CONFIG`. Set real values: `WHATSAPP_NUMBER` (digits-only international, replaces old broken `process.env.CONTUCT_NUMBER`), `PAYMENT_NUMBER`, `ADMIN_PASSWORD` (replaces old broken `process.env.ADMIN_PASSWORD`; **client-side convenience, not real security**), `HOTLINE`, `EMAIL`, `ADDRESS`, `SHOP_NAME`, `CURRENCY`, `TAGLINE`, `PRICE_PER_EGG`, `DELIVERY_CHARGE`, `MIN_ORDER`, `INITIAL_STOCK`, `STORAGE_KEY`. **No `process.env` anywhere in browser code** (no bundler); script has safe defaults if config missing. **Frontend-only site: nothing here is secret.**
-
-**Data contract (do not break):**
-- `localStorage` key `eggcellent_stock`, JSON `{totalStock, soldCount, revenue, sales: []}`; sale `{qty, amount, time, customer, payment}`. Same key shared `index.html` ↔ `admin.html`; `script.js` + `admin.html` both read/write; shape tolerant on read. `success.html` reads no stock. Theme key `eggcellent_theme`.
-- **Pricing:** `PRICE_PER_EGG=12`, `DELIVERY_CHARGE=5`, **min order 4**, initial/reset stock 60; order `total = qty*12 + 5`; availability `totalStock - soldCount`. Display strings also hardcoded in `index.html`; keep in sync. (Distinct from order-list `updateOrderDisplay`, which shows `+5` only when `qty>0`; `placeOrder` always adds `+5`.)
-- **`script.js` is a classic (non-module) script**, globals kept: `updateOrderQuantity`, `setOrderQuantity`, `updateOrderDisplay`, `placeOrder`, `closeModal`, `highlightQuickBtn`, `updateStockDashboard`, `addStock`, `resetStock`, `toggleOwnerPanel`, `loadStockData`, `saveStockData`, `getAvailableStock`, `renderEggs`, `initThreeJS`, `PRICE_PER_EGG`, `DELIVERY_CHARGE`, `stockData`. HTML no longer uses inline `onclick`; `placeOrder` runs on `orderForm` submit. Keep names if adding inline handlers. `window.onload` not used; `DOMContentLoaded`.
-- **Order flow:** `placeOrder` validates name/phone/address + (bKash/Nagad → non-empty `#transactionId`) + `MIN_ORDER <= qty <= available`; updates + persists local stock, renders `#orderSummary`, opens `#successModal`, 3s countdown → `window.open('https://wa.me/<WHATSAPP_NUMBER>?text=...','_blank','noopener')`. **Customer presses send; no backend; nothing stored server-side.** Original Bengali WhatsApp message format preserved. `#successModal` has manual `#openWhatsAppBtn`. `success.html` exists but order flow uses the inline modal, not a redirect. **`#paymentQRCode` QR is a placeholder** from `api.qrserver.com`; bKash/Nagad numbers are `8801XXXXXXXXX` placeholders.
-- **`admin.html`** (root, not `admin/`): classic inline script (no `admin.js`); reads deferred `config.js` inside `DOMContentLoaded`, **not** `window.onload = checkAccess`. Shares `eggcellent_stock`. Client-side password gate (`ADMIN_PASSWORD`) — not real access control. Features: stats, recent-sales table, add/remove (guard `totalStock - qty >= soldCount`), reset→60+clear, CSV export, refresh, cross-tab `storage` sync, dark mode, `noindex`.
-- **Three.js** r128 CDN + `OrbitControls`; `initThreeJS` on `#eggContainer`; renders available stock on two 6×5 trays; skipped if `THREE` undefined; dark-mode scene bg; resize; `touch-action:none`.
-- Stock dashboard element ids kept: `totalStock`, `soldCount`, `availableStock`, `totalRevenue`, `displayStockCount`, `maxOrderHint`, `orderQuantity`, `orderQtyDisplay`, `orderTotalDisplay`, `orderBtnPrice`, `paymentAmount`, `transactionId`, `bkashInfo`, `outOfStockMsg`, `successModal`, `orderSummary`, `countdownMsg`, `eggContainer`. Order button `.order-btn`. `#loadingScreen`. Original `addStock`/`resetStock`/`toggleOwnerPanel` owner helpers remain but reference (commented-out/absent) owner-panel ids and are no-ops; real admin is `admin.html`.
-
-**Other:** dark mode (`data-theme`, `eggcellent_theme`, `prefers-color-scheme`, `#themeToggle`); responsive (mobile nav, grids); scroll-reveal; toasts; `prefers-reduced-motion`; `noindex` admin; `success.html`. **No `og-banner.jpg`/`LICENSE.txt` in repo** (OG meta points to a deployed `og-banner.jpg`). Original `README.md` claimed `admin/`, `process.env`, `success.html` redirect, etc.; those are stale and now corrected. No `.env` needed at root; nothing injects `process`.
-
-## Secrets
-
-`.env` git-ignored (root `.env`). Keep secrets out of commits/logs/this file; reference key names only. This app is frontend-only — don't imply it is.
+## Contract (unchanged)
+- `localStorage` `eggcellent_stock` `{totalStock,soldCount,revenue,sales:[{qty,amount,time,customer,payment}]}`; **৳12 + ৳5, min 4, stock 60**; `available=totalStock-soldCount`. **No backend**; customer presses send on WhatsApp `wa.me` (original Bengali message). `success.html` + inline `Success` modal. Admin shares key; **client-side password not real security.**
+- **No `process.env`** (Vite uses `import.meta.env.VITE_*`; `window.EGGCELLENT_CONFIG`). Original `process.env.CONTUCT_NUMBER`(misspelled)/`process.env.ADMIN_PASSWORD` replaced. Nothing here is secret. Nested `.env` `CONTUCT_NUMBER`/`ADMIN_PASSWORD` keys are **not** exposed to the browser unless renamed `VITE_*`; gitignored.
+- **`public/config.js` ships to browser** — no secrets. `.env` VITE_* also ships. Frontend-only.
