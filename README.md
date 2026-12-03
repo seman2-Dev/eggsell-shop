@@ -1,420 +1,147 @@
-🥚 EggSell Shop
+# 🥚 EggCellent (EggSell Shop)
 
-A simple and modern static e-commerce website for selling fresh farm eggs directly to customers.
+A beautiful, responsive, **static** e-commerce site for selling fresh farm eggs — no backend, no build step, no npm packages. Customers order on a mobile-friendly page with a live 3D stock display; orders are sent to the seller over **WhatsApp**. A separate **admin panel** manages stock and shows sales.
 
-EggSell Shop provides both a customer-facing ordering website and an admin panel for managing stock, orders, and sales information.
+- **Live site:** https://eggsell.netlify.app/
+- **Admin panel:** `admin.html` (e.g. `/admin.html` on your host)
 
-🌐 Live Website: https://eggsell.netlify.app/
+---
 
-📖 About the Project
+## What it is
 
-EggSell Shop is a lightweight egg-selling web application designed for small businesses and local farm sellers.
+- **Frontend only.** HTML + CSS + vanilla JS + [Three.js](https://threejs.org) (r128, CDN). No server, no database.
+- **No build / no install.** Open `index.html` or serve the folder statically.
+- **Stock + sales** are kept in the browser's `localStorage`. Nothing is shared across devices; **nothing is real payment/auth security**.
+- **Ordering** builds a formatted message and opens `https://wa.me/<number>`; the **customer presses send**. The seller confirms.
+- Works on phones & desktops, **dark mode**, keyboard-accessible, `prefers-reduced-motion`.
 
-Customers can browse the available egg stock, select the quantity they need, enter their delivery information, choose a payment method, and send their order directly to the seller through WhatsApp.
+### Pages
 
-The project also includes an Admin Panel that allows the shop owner to manage stock and monitor sales.
+| Page | Purpose |
+|------|---------|
+| `index.html` | Customer shop: hero, live 3D stock, order form, payment, FAQ, contact |
+| `admin.html` | Owner dashboard: stats, add/remove stock, recent sales + CSV, reset |
+| `success.html` | Standalone order-success page (the main flow uses an inline modal) |
+| `style.css` | All styles, themes, responsive layout (no framework) |
+| `script.js` | Classic script: stock, ordering, WhatsApp, Three.js, theme, nav |
+| `config.js` | **Set your real values here** (no `process.env` in a no-build browser page) |
+| `AGENTS.md` | Notes for AI/code agents working on this repo |
 
-The application is built primarily with HTML, CSS, JavaScript, and Three.js, without requiring a traditional backend.
+---
 
-🚀 Project Overview
+## Run it
 
-The project consists of two main parts:
+```bash
+# Option A: just open index.html in a browser
+# Option B: any static server, e.g.
+python3 -m http.server 8000      # → http://localhost:8000
+# Option C: VS Code "Live Server"
+```
 
-🛒 Customer Website
+There is **nothing to compile** and no `npm install`. Three.js loads from a CDN, so the 3D display needs internet; the rest works offline. Serve over **HTTP** (not `file://`) so `localStorage` and modules/`defer` behave.
 
-The customer-facing website allows users to:
+---
 
-View available egg stock.
-See an interactive 3D egg/tray display.
-Select the required quantity.
-Calculate the order price automatically.
-Enter delivery information.
-Choose a payment method.
-Submit payment information when required.
-Place orders through WhatsApp.
-View a successful-order confirmation page.
-🔐 Admin Panel
+## Configure — edit `config.js`
 
-The admin side is designed for the shop owner to:
+```js
+window.EGGCELLENT_CONFIG = {
+    SHOP_NAME: 'EggCellent',
+    CURRENCY: '৳',
+    WHATSAPP_NUMBER: '8801XXXXXXXXX',   // <-- your number, digits only, international (880…)
+    PAYMENT_NUMBER: '8801XXXXXXXXX',    // <-- shown for bKash/Nagad
+    HOTLINE: '01XXX-XXXXXX',
+    EMAIL: 'hello@eggcellent.com',
+    ADDRESS: 'Your farm address, City',
+    PRICE_PER_EGG: 12,                  // ৳ per egg
+    DELIVERY_CHARGE: 5,                 // ৳ flat
+    MIN_ORDER: 4,                       // minimum eggs
+    INITIAL_STOCK: 60,                  // starting stock
+    ADMIN_PASSWORD: 'CHANGE_ME_ADMIN_PASSWORD', // admin.html gate — NOT real security
+    STORAGE_KEY: 'eggcellent_stock'
+};
+```
 
-Monitor total egg stock.
-Monitor sold eggs.
-View available stock.
-Track revenue.
-Manage/add stock.
-View recent sales.
-Reset stock information when necessary.
-✨ Key Features
-🛒 Customer Features
+Then serve + open `index.html`. **This replaces the old broken `process.env.CONTUCT_NUMBER` / `process.env.ADMIN_PASSWORD`**, which can never work in a no-bundler browser page. There is no `.env` / build-time env injection. (A separate nested `egg-seller/` Vite scaffold exists but is untracked and unrelated; a Vite app would use `VITE_*` + `import.meta.env`.)
 
-🥚 Fresh Egg Product Display
+---
 
-Interactive 3D eggs and trays.
-Powered by Three.js.
-Users can rotate and interact with the 3D display.
+## Customer ordering
 
-📦 Live Stock Display
+- Stock dashboard (total / sold / available / revenue) + **interactive 3D** egg trays (drag to rotate, zoom; count = available).
+- Quantity: +/−, type, or quick **5 / 8 / 10 / 12**; clamped to available.
+- **Minimum 4 eggs.** Price **৳12/egg + ৳5 delivery**; total updates live.
+- Required: name, phone, delivery address; optional note. Inline validation.
+- **Payment:** Cash on Delivery, **bKash**, **Nagad**. bKash/Nagad show payout number + QR (`api.qrserver.com`, placeholder) and require payment details/reference.
+- **Place order** → local stock updated + saved → success modal + **3s countdown → opens WhatsApp** (`wa.me`) with a Bengali-formatted message (customer/name, phone, address, note, qty, total ৳, payment, payment details). **Customer presses send.** "Open WhatsApp now" + manual fallback.
+- **Dark mode** toggle; mobile hamburger nav; responsive; scroll reveal; toasts; `no-JS` notice.
 
-Total stock.
-Sold quantity.
-Available quantity.
+### Pricing (defaults, edit `config.js`)
 
-🔢 Quantity Selector
+| Item | Value |
+|------|-------|
+| Price per egg | ৳12 |
+| Delivery | ৳5 flat |
+| Minimum order | 4 eggs |
+| Initial / reset stock | 60 eggs |
 
-Increase/decrease quantity using +/− buttons.
-Manual quantity input.
-Available-stock limit.
+Example, 10 eggs: `10 × ৳12 + ৳5 = ৳125`.
 
-⚡ Quick Quantity Selection
+---
 
-5 pcs
-8 pcs
-10 pcs
-12 pcs
+## Admin panel (`admin.html`)
 
-💰 Automatic Price Calculation
+- Client-side password (`ADMIN_PASSWORD` in `config.js`, default `CHANGE_ME_ADMIN_PASSWORD`). **Convenience only — anyone can read page source. Not real access control.**
+- Stats: total stock, sold, available, revenue.
+- **Add** / **remove** (correction; can't go below sold count); **reset** → 60 eggs + clear history.
+- **Recent sales** table + **CSV export**; refresh; cross-tab sync; dark mode.
+- `noindex`. Reads/writes the same `eggcellent_stock` key. **Not shared across devices.**
 
-Price per egg.
-Selected quantity.
-Delivery charge.
-Final total.
+---
 
-👤 Customer Information
+## Data storage
 
-Full name.
-Phone number.
-Delivery address.
-Optional delivery note.
+Browser **`localStorage`**, key `eggcellent_stock`:
 
-💳 Payment Options
+```json
+{ "totalStock": 60, "soldCount": 0, "revenue": 0, "sales": [] }
+```
 
-Cash on Delivery.
-bKash.
-Nagad.
+Sale: `{ "qty": 10, "amount": 125, "time": "…", "customer": "…", "payment": "cod" }`. `available = totalStock - soldCount`. Order recording + admin changes are **local-only**; the seller still receives the order on WhatsApp. **For real customers add a backend, server-side stock validation, payment verification, real admin auth, and a database.** (See "Security" below.)
 
-📱 QR Payment Section
+---
 
-Displays QR-code payment information for mobile payments.
-Allows customers to provide payment details.
+## Order flow
 
-📲 WhatsApp Ordering
+```
+Customer page → choose qty (≥4) → enter details → pick payment
+   → [local stock + sale saved in browser] → success modal
+   → 3s countdown → open WhatsApp (wa.me) → CUSTOMER presses send → shop confirms
+Admin (admin.html) → view stats/sales → add/remove/reset stock (same localStorage, same device)
+```
 
-Automatically generates an order message.
-Sends customer and order details to the shop owner's WhatsApp.
-
-✅ Order Success Page
-
-Displays a confirmation message after a successful order.
-Provides an option to return and order more eggs.
-🔐 Admin Panel Features
-
-The project also includes an admin panel for shop management.
-
-📊 Dashboard
-
-The admin can view:
-
-Total Stock
-Sold Eggs
-Available Eggs
-Revenue
-
-📦 Stock Management
-
-The owner can:
-
-Add new eggs to inventory.
-Increase available stock.
-Reset stock.
-Monitor remaining eggs.
-📋 Sales History
-
-Sales information can include:
-
-Quantity sold.
-Sale amount.
-Date/time.
-Customer name.
-Payment method.
-💾 Local Data Storage
-
-The current version stores stock and sales information using browser LocalStorage.
-
-Example:
-
-{
-    "totalStock": 60,
-    "soldCount": 0,
-    "revenue": 0,
-    "sales": []
-}
-
-🔄 Order Flow
-                    EggSell Shop
-                         │
-             ┌───────────┴───────────┐
-             │                       │
-        Customer Side            Admin Side
-             │                       │
-       View Products          View Dashboard
-             │                       │
-       Check Stock             Manage Stock
-             │                       │
-       Select Quantity         View Sales
-             │                       │
-       Enter Details               │
-             │                       │
-       Select Payment               │
-             │                       │
-       Place Order                 │
-             │                       │
-       WhatsApp Order ──────────────┘
+---
 
-💰 Pricing
+## Tech stack
 
-Current pricing configuration:
+HTML5 · CSS3 (custom properties, dark mode, responsive) · vanilla JS (ES2023, classic `defer` scripts) · **Three.js r128 + OrbitControls (CDN)** · `localStorage` · **WhatsApp `wa.me`** · **QR Server (`api.qrserver.com`)**. No npm packages, no bundler, no backend. `config.js`. See `AGENTS.md`.
 
-Item	Price
-Price per egg	৳12
-Delivery charge	৳5
-Minimum order	4 eggs
-Initial stock	60 eggs
-Example
+**External requests (internet needed for 3D + QR):** `cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`, `cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js`, `api.qrserver.com`, `wa.me`.
 
-For 10 eggs:
+**Open Graph / social:** `og:*` + `twitter:*` meta point at `https://eggsell.netlify.app/og-banner.jpg`. **`og-banner.jpg` is not in this repo** — add a 1200×630 image at that path on your host (or change the URLs).
 
-10 × ৳12 = ৳120
-Delivery = ৳5
-----------------
-Total = ৳125
+---
 
-🛠️ Tech Stack
-Frontend
-HTML5
-CSS3
-Vanilla JavaScript
-Three.js
-Browser APIs
-LocalStorage
-DOM API
-Window API
-External Services
-Three.js CDN
-OrbitControls
-QR Code API
-WhatsApp wa.me
-📦 Dependencies
+## Security considerations (frontend-only)
 
-The project does not currently require npm packages or a Node.js backend.
+This is a demo/lightweight site, **not** hardened. For production add: real admin authentication, backend API, server-side stock + order validation, **real payment verification**, admin authorization, order IDs, customer order history, database + backups, HTTPS. **Never rely on JavaScript or `localStorage` for critical stock, payment, or authentication.** The admin password in `config.js` is shipped to the browser and is **not** secret. **No `process.env`** is read; nothing here is a server-side secret.
 
-Three.js
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+---
 
-OrbitControls
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+## Contributing / license
 
-QR Code
+Fork → `git checkout -b feature/AmazingFeature` → commit → push → PR. (Edit `config.js`, not secrets; `.env` is git-ignored.)
 
-The payment section uses an external QR-code generation service.
+License: **MIT** intended, but **no `LICENSE.txt` file is present in this repo**.
 
-📁 Folder Structure
-eggsell-shop/
-│
-├── index.html
-├── style.css
-├── script.js
-├── success.html
-├── admin/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
-├── og-banner.jpg
-└── README.md
-
-
-The exact files inside the admin/ directory can be adjusted according to your actual admin-panel structure.
-
-💻 Installation & Setup
-
-Because EggSell Shop is a static website, no database or backend server is required for the current version.
-
-1. Clone the repository
-git clone https://github.com/seman2-Dev/eggsell-shop.git
-
-2. Open the project
-cd eggsell-shop
-
-3. Run the website
-
-You can open:
-
-index.html
-
-
-directly in your browser.
-
-For development, using VS Code with Live Server is recommended.
-
-Alternatively:
-
-python -m http.server 8000
-
-
-Then open:
-
-http://localhost:8000
-
-🔑 Admin Panel
-
-The admin panel should be accessed separately from the customer website.
-
-Example:
-
-Customer Website
-https://eggsell.netlify.app/
-
-Admin Panel
-https://eggsell.netlify.app/admin/
-
-
-If authentication is implemented, the admin panel should require administrator credentials before allowing access to stock and sales management.
-
-💾 Data Storage
-
-The current project uses browser LocalStorage rather than a centralized database.
-
-Advantages
-Simple setup.
-No backend required.
-No database configuration.
-Works well for prototypes and small demonstrations.
-Limitations
-
-LocalStorage is not shared between customers and the admin.
-
-For example:
-
-Customer Device
-      │
-      └── LocalStorage A
-
-Admin Device
-      │
-      └── LocalStorage B
-
-
-These are separate storage locations.
-
-Therefore, if this project is going to be used by real customers, a backend/database should eventually be added.
-
-🔒 Security Considerations
-
-The current application is a frontend-only project.
-
-For production use, consider adding:
-
-Secure admin authentication.
-Backend API.
-Centralized database.
-Server-side stock validation.
-Secure order management.
-Payment verification.
-Admin authorization.
-Order IDs.
-Customer order history.
-Database backups.
-
-Never rely only on JavaScript or LocalStorage for critical stock, payment, or authentication security.
-
-📱 WhatsApp Integration
-
-When a customer places an order, the application generates a formatted WhatsApp message containing information such as:
-
-Customer Name
-Phone Number
-Delivery Address
-Order Quantity
-Total Bill
-Payment Method
-Payment Details
-Special Note
-
-
-The customer is then redirected to WhatsApp to send the order to the shop owner.
-
-🌐 Open Graph / Social Preview
-
-The website includes Open Graph metadata for link previews on platforms such as Facebook and Messenger.
-
-Example metadata:
-
-<meta property="og:title" content="EggSell - Fresh Farm Eggs">
-<meta property="og:description" content="Fresh farm eggs delivered to your door.">
-<meta property="og:image" content="https://eggsell.netlify.app/og-banner.jpg">
-
-
-This allows shared links to display a customized title, description, and image.
-
-📄 Success Page
-
-The project includes a dedicated:
-
-success.html
-
-
-page for successful orders.
-
-It provides:
-
-🥚 Order confirmation.
-✅ Thank-you message.
-📞 Confirmation notice.
-🔙 Button to return to the main ordering page.
-🤝 How to Contribute
-
-Contributions are welcome!
-
-Fork the project.
-
-Create a feature branch:
-
-git checkout -b feature/AmazingFeature
-
-
-Make your changes.
-
-Commit your changes:
-
-git commit -m "Add AmazingFeature"
-
-Push the branch:
-git push origin feature/AmazingFeature
-
-Open a Pull Request.
-📜 License
-
-Distributed under the MIT License.
-
-See LICENSE.txt for more information.
-
-📞 Contact
-
-Project: EggSell Shop
-
-Live Website: https://eggsell.netlify.app/
-
-Email: seman2.1206@proton.me
-
-Portfolio: https://yourportfolio.com
-
-⭐ Acknowledgements
-Three.js — 3D product visualization.
-OrbitControls — 3D camera interaction.
-QR Server — QR-code generation.
-WhatsApp — Order communication.
-🥚 EggSell Shop
-
-Farm Fresh • Organic • Direct to Your Door
-
-Made with ❤️ for a simple and convenient egg-ordering experience.
+Contact: seman2.1206@proton.me · https://eggsell.netlify.app/
